@@ -8,6 +8,8 @@ Minimal LETT-NeXt reproducibility code for the FLARE25 RECIST-to-3D lesion segme
 
 **Competition:** [CVPR 2026 Foundation Models for Pan-cancer Segmentation in CT Images](https://www.codabench.org/competitions/7149/)
 
+[Hugging Face weights and Docker image](https://huggingface.co/Ahus-AIM/lett-next)
+
 ![LETT-NeXt visual abstract](figures/lett_next_visual_abstract.png)
 
 The package keeps one training recipe, one checkpoint, and one Docker submission path. It does not include raw FLARE or PanTS data.
@@ -166,6 +168,33 @@ uv run python evaluate_thresholds.py --checkpoint runs/<run-id>/checkpoints/best
 ```
 
 The threshold sweep uses the same submitted-path full-case validation as `validate_checkpoint.py` and writes `threshold_sweep.json` next to the checkpoint unless `--output` is supplied.
+
+## Load the Network from Hugging Face
+
+Start Python from the LETT-NeXt checkout with the Hub dependencies.
+
+```bash
+uv run --extra hub python
+```
+
+Load the published network in that Python session.
+
+```python
+from lett_next.hub import LETTNeXt
+
+model = LETTNeXt.from_pretrained("Ahus-AIM/lett-next", strict=True)
+```
+
+The network takes a prepared tensor shaped `[N, 3, Z, Y, X]` with CT intensities,
+the RECIST line map, and the endpoint heatmap. It returns lesion logits shaped
+`[N, 1, Z, Y, X]`. Use the Docker or checkpoint runner for full CT-to-mask
+inference, including cropping, adaptive AutoZoom, and postprocessing.
+
+Export the Hub weights from the submitted checkpoint into a new directory.
+
+```bash
+uv run --extra hub python -m scripts.export_hub --output-dir results/hf-mixin
+```
 
 ## Build Submission
 

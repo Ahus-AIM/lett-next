@@ -10,6 +10,12 @@ dependencies = [
     "torch>=2.2.0",
 ]
 
+[project.optional-dependencies]
+hub = [
+    "huggingface-hub>=1.0",
+    "safetensors>=0.4.3",
+]
+
 [tool.pytest.ini_options]
 pythonpath = ["."]
 
